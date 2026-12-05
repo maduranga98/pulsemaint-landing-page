@@ -94,7 +94,7 @@ const faqs: { q: string; a: string }[] = [
   },
   {
     q: "How much does Firmicore cost for a plant in Africa?",
-    a: `Pricing is the same worldwide and listed in US dollars per company per month: ${tierLine}, and Enterprise is custom-quoted. Yearly billing is pay 10 months, get 12, and paid tiers start with a 14-day free trial with no card. Prices are indicative; confirm the figure and billing currency with sales.`,
+    a: `Pricing is the same worldwide and listed in US dollars per company per month: ${tierLine}, and Enterprise is custom-quoted. Yearly billing is pay 10 months, get 12, and new companies get a 7-day free trial with every feature. Prices are indicative; confirm the figure and billing currency with sales.`,
   },
   {
     q: "Does Firmicore work when the internet connection is unreliable?",

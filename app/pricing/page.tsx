@@ -3,7 +3,20 @@ import { Corners, Footer, Navbar, SectionLabel } from "../marketing-components";
 import { breadcrumbJsonLd, jsonLdHtml, pageMetadata } from "../page-metadata";
 import { PricingCards } from "../pricing-cards";
 import { pricingOffers } from "../pricing-data";
-import { FAQS, ONE_LINER, PRICING_PAGE_UPDATED, PRICING_TIERS, SITE_NAME, SITE_URL, machineLimit } from "../site-data";
+import {
+  FAQS,
+  ONE_LINER,
+  PLAN_FEATURES,
+  PLAN_INCLUDED_EVERYWHERE,
+  PLAN_LIMITS,
+  PRICING_ADDONS,
+  PRICING_PAGE_UPDATED,
+  PRICING_TIERS,
+  SITE_NAME,
+  SITE_URL,
+  TRIAL_DAYS,
+  machineLimit,
+} from "../site-data";
 
 const TITLE = "Firmicore Pricing: Per-Machine CMMS Plans";
 const DESCRIPTION =
@@ -28,11 +41,18 @@ const pricingFaqs: { q: string; a: string }[] = [
   },
   {
     q: "What happens at the machine limit?",
-    a: `Each tier has a fixed machine limit, so a fleet larger than your tier allows needs the next tier up, and Enterprise has no machine limit. Limits and prices are indicative, so confirm with sales how a limit applies to your plant. The rollout is sized against your machine count before you commit.`,
+    a: `Each tier has a fixed machine limit. Starter, Growth and Factory can add machines in blocks of 25 for $5 a month, or you can move up a tier, and Enterprise limits are set in the contract. Limits and prices are indicative, so confirm with sales how a limit applies to your plant. The rollout is sized against your machine count before you commit.`,
+  },
+  {
+    q: "What add-ons are available?",
+    a: `Add-ons are billed monthly on top of your plan: ${PRICING_ADDONS.map((addon) => {
+      const same = addon.prices.every((price) => price === addon.prices[0]);
+      return `${addon.label.toLowerCase()} ${same ? `$${addon.prices[0]}` : addon.prices.map((price) => (price === null ? "n/a" : `$${price}`)).join("/")}`;
+    }).join(", ")}. Where three prices are shown they are for Starter, Growth and Factory in that order.`,
   },
   {
     q: "How does the trial start?",
-    a: "Starter, Growth, and Factory start with a 14-day free trial, no card, that you begin from the Start trial button on the tier. Enterprise is quoted and provisioned through sales because it includes multi-plant management and limits set in the contract.",
+    a: `New companies get a ${TRIAL_DAYS}-day free trial with every feature, which you begin from the Start trial button on the tier. Enterprise is quoted and provisioned through sales because its limits are set in the contract.`,
   },
 ];
 
@@ -74,6 +94,36 @@ const jsonLd = [
   },
 ];
 
+const TIER_NAMES = PRICING_TIERS.map((tier) => tier.name);
+
+function ComparisonTable({ caption, columns, rows }: { caption: string; columns: string[]; rows: { label: string; cells: string[] }[] }) {
+  return (
+    <div className="mt-8 overflow-x-auto rounded-xl border border-white/8 bg-navy-800/40">
+      <table className="w-full min-w-[560px] text-left text-sm">
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr className="border-b border-white/8 font-mono text-[11px] uppercase tracking-wider text-ink-mute">
+            <th scope="col" className="px-4 py-3 font-medium">{caption}</th>
+            {columns.map((column) => (
+              <th key={column} scope="col" className="px-4 py-3 text-center font-medium">{column}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.label} className="border-b border-white/5 last:border-0">
+              <th scope="row" className="px-4 py-2.5 font-normal text-ink-dim">{row.label}</th>
+              {row.cells.map((cell, index) => (
+                <td key={columns[index]} className={`px-4 py-2.5 text-center ${cell === "\u2713" ? "text-pulse" : cell === "\u2014" ? "text-ink-mute" : "text-ink"}`}>{cell}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export default function PricingPage() {
   return (
     <>
@@ -96,7 +146,7 @@ export default function PricingPage() {
               </h1>
               <p className="mt-5 text-[17px] leading-relaxed text-ink-dim">
                 Firmicore plans are sized by the machines you register first. Each tier states its machine limit, with
-                inventory, preventive maintenance and user limits alongside it, so a plant with many operators but a
+                plants, inventory, preventive maintenance and user limits alongside it, so a plant with many operators but a
                 modest asset fleet is not billed per head the way a purely per-user CMMS would bill it.
               </p>
               <p className="mt-4 text-sm leading-relaxed text-ink-mute">
@@ -108,6 +158,9 @@ export default function PricingPage() {
 
         <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-8">
           <PricingCards ctaHref="/#book-demo" />
+          <p className="mt-4 text-xs text-ink-mute">
+            All prices in USD. Yearly billing costs 10 months, about 17% less than paying monthly. New companies get a {TRIAL_DAYS}-day free trial with every feature.
+          </p>
           <p className="mt-6 text-sm text-ink-dim">
             Weighing the two models?{" "}
             <Link href="/blog/cmms-pricing-per-machine-vs-per-user/" className="text-pulse hover:underline">
@@ -119,6 +172,32 @@ export default function PricingPage() {
             </Link>
             .
           </p>
+        </section>
+
+        <section id="compare" className="border-t border-white/8 py-16 sm:py-20">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8">
+            <SectionLabel>Compare plans</SectionLabel>
+            <h2 className="mt-4 max-w-3xl font-sora text-[30px] font-bold leading-tight sm:text-[38px]">
+              What each plan <span className="text-pulse">includes.</span>
+            </h2>
+            <ComparisonTable caption="Plan limits" columns={TIER_NAMES} rows={PLAN_LIMITS.map((row) => ({ label: row.label, cells: row.values }))} />
+            <p className="mt-3 text-xs text-ink-mute">Limits apply to the whole company. Full users are every role except floor operators.</p>
+            <ComparisonTable
+              caption="Plan features"
+              columns={TIER_NAMES}
+              rows={PLAN_FEATURES.map((feature) => ({
+                label: feature.label,
+                cells: TIER_NAMES.map((name, index) => (index >= TIER_NAMES.indexOf(feature.from) ? "\u2713" : "\u2014")),
+              }))}
+            />
+            <p className="mt-3 text-xs text-ink-mute">{PLAN_INCLUDED_EVERYWHERE}</p>
+            <ComparisonTable
+              caption="Add-ons, billed monthly"
+              columns={TIER_NAMES.slice(0, 3)}
+              rows={PRICING_ADDONS.map((addon) => ({ label: addon.label, cells: addon.prices.map((price) => (price === null ? "\u2014" : `$${price}`)) }))}
+            />
+            <p className="mt-3 text-xs text-ink-mute">Add-ons are added to your monthly bill. Enterprise customers get every limit set in their contract.</p>
+          </div>
         </section>
 
         <section id="faq" className="relative overflow-hidden border-t border-white/8 py-16 sm:py-20">
