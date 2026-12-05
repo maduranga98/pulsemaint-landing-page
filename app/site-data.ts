@@ -58,7 +58,7 @@ export const SOCIAL_LINKS: SocialLink[] = [
  * would claim a fresh edit on every deploy, and a `dateModified` that is always
  * "today" is a freshness signal answer engines learn to discount.
  */
-export const CONTENT_LAST_REVIEWED = "2026-10-17";
+export const CONTENT_LAST_REVIEWED = "2026-12-05";
 
 /**
  * Pricing tiers. Rendered as the pricing cards on the homepage AND emitted as
@@ -67,7 +67,7 @@ export const CONTENT_LAST_REVIEWED = "2026-10-17";
  */
 export type PricingTier = {
   name: string;
-  /** Display price, e.g. "$25" or "Custom". */
+  /** Display price, e.g. "$19" or "Custom". */
   price: string;
   /** Numeric monthly price in USD. Omitted for quote-only tiers. */
   priceUSD?: number;
@@ -81,47 +81,46 @@ export type PricingTier = {
 export const PRICING_TIERS: PricingTier[] = [
   {
     name: "Starter",
-    price: "$25",
-    priceUSD: 25,
+    price: "$19",
+    priceUSD: 19,
     period: "/mo",
-    annual: "$250/year, pay 10 months and get 12",
+    annual: "$190/year, pay 10 months and get 12",
     limits: "15 machines \u00b7 100 inventory parts \u00b7 30 PM schedules \u00b7 3 full users \u00b7 10 light users",
     features: [
+      "1 plant, 60 work orders & 40 breakdown reports a month",
       "Machines & QR, breakdowns, work orders, PM, reports",
-      "Small inventory, suppliers & purchase orders",
-      "20 AI credits per month",
-      "12 months of analytics history",
+      "Inventory, suppliers & purchase orders",
+      "20 AI credits per month \u00b7 10 GB storage",
     ],
     popular: false,
   },
   {
     name: "Growth",
-    price: "$89",
-    priceUSD: 89,
+    price: "$59",
+    priceUSD: 59,
     period: "/mo",
-    annual: "$890/year, pay 10 months and get 12",
+    annual: "$590/year, pay 10 months and get 12",
     limits: "75 machines \u00b7 2,000 inventory parts \u00b7 400 PM schedules \u00b7 10 full users \u00b7 50 light users",
     features: [
-      "Everything in Starter",
-      "Automatic PO emails & low-stock alerts",
+      "Everything in Starter, for up to 3 plants",
+      "Automatic PO emails & low-stock QR alerts",
       "Contractors, shift handover, training & safety",
-      "150 AI credits per month",
-      "36 months of analytics history",
+      "150 AI credits per month \u00b7 50 GB storage",
     ],
     popular: true,
   },
   {
     name: "Factory",
-    price: "$379",
-    priceUSD: 379,
+    price: "$199",
+    priceUSD: 199,
     period: "/mo",
-    annual: "$3,790/year, pay 10 months and get 12",
-    limits: "400 machines \u00b7 10,000 inventory parts \u00b7 3,000 PM schedules \u00b7 40 full users \u00b7 250 light users",
+    annual: "$1,990/year, pay 10 months and get 12",
+    limits: "400 machines \u00b7 10,000 inventory parts \u00b7 3,000 PM schedules \u00b7 30 full users \u00b7 150 light users",
     features: [
-      "Everything in Growth",
-      "MOE analytics, audits, Kaizen & evaluations",
-      "800 AI credits per month",
-      "Full analytics history",
+      "Everything in Growth, for up to 5 plants",
+      "Advanced analytics & scheduled reports",
+      "Kaizen, evaluations & audits",
+      "400 AI credits per month \u00b7 250 GB storage",
     ],
     popular: false,
   },
@@ -129,17 +128,69 @@ export const PRICING_TIERS: PricingTier[] = [
     name: "Enterprise",
     price: "Custom",
     period: "",
-    annual: "From $1,000/month, annual contract",
+    annual: "Annual contract, limits sized to you",
     limits: "Every limit set in your contract",
     features: [
       "Everything in Factory",
-      "Multi-plant management",
-      "Limits sized to your headcount, machines and volumes",
-      "Yearly prepay and multi-year discounts",
+      "Custom plants, users, machines and volumes",
+      "Limits sized to your headcount and fleet",
+      "Quoted and provisioned through sales",
     ],
     popular: false,
   },
 ];
+
+/**
+ * Full plan limits and feature matrix, rendered as the comparison tables on
+ * /pricing/. Column order is Starter, Growth, Factory, Enterprise. `null` is a
+ * feature the plan does not include.
+ */
+export const PLAN_LIMITS: { label: string; values: [string, string, string, string] }[] = [
+  { label: "Full users", values: ["3", "10", "30", "Custom"] },
+  { label: "Light users (floor operators)", values: ["10", "50", "150", "Custom"] },
+  { label: "Plants", values: ["1", "3", "5", "Custom"] },
+  { label: "Machines", values: ["15", "75", "400", "Custom"] },
+  { label: "Work orders / month", values: ["60", "400", "2,500", "Custom"] },
+  { label: "Breakdown reports / month", values: ["40", "300", "2,000", "Custom"] },
+  { label: "Active PM schedules", values: ["30", "400", "3,000", "Custom"] },
+  { label: "Inventory parts", values: ["100", "2,000", "10,000", "Custom"] },
+  { label: "Contractors", values: ["\u2014", "25", "250", "Custom"] },
+  { label: "Training modules", values: ["\u2014", "25", "250", "Custom"] },
+  { label: "AI credits / month", values: ["20", "150", "400", "Custom"] },
+  { label: "File storage", values: ["10 GB", "50 GB", "250 GB", "Custom"] },
+  { label: "Analytics history", values: ["12 months", "12 months", "12 months", "Custom"] },
+];
+
+export const PLAN_FEATURES: { label: string; from: "Starter" | "Growth" | "Factory" }[] = [
+  { label: "Machines, QR codes, breakdowns, work orders, PM", from: "Starter" },
+  { label: "Inventory, suppliers & purchase orders", from: "Starter" },
+  { label: "Reports, dashboards & data export", from: "Starter" },
+  { label: "AI suggestions & translation", from: "Starter" },
+  { label: "Automatic PO email & low-stock QR alerts", from: "Growth" },
+  { label: "Contractor management", from: "Growth" },
+  { label: "Shift handover & briefings", from: "Growth" },
+  { label: "Training & safety workspace", from: "Growth" },
+  { label: "Kaizen, evaluations & audits", from: "Factory" },
+  { label: "Advanced analytics & scheduled reports", from: "Factory" },
+];
+
+/** Included on every plan, stated once under the feature table. */
+export const PLAN_INCLUDED_EVERYWHERE =
+  "Every plan includes 13 languages, the machine health score, the work request portal, triage, CSV export and a full data export (ZIP with attachments). Finished work records are kept online for 1 year on every plan.";
+
+/** Monthly add-ons. Columns: Starter, Growth, Factory; `null` is not offered on that plan. */
+export const PRICING_ADDONS: { label: string; prices: [number | null, number | null, number | null] }[] = [
+  { label: "Extra full user", prices: [6, 6, 5] },
+  { label: "10 extra light users", prices: [3, 3, 3] },
+  { label: "25 extra machines", prices: [5, 5, 5] },
+  { label: "1,000 extra inventory parts", prices: [5, 5, 5] },
+  { label: "500 AI credits", prices: [19, 19, 19] },
+  { label: "Extra plant", prices: [null, 29, 49] },
+  { label: "12 more months of online records", prices: [5, 15, 60] },
+];
+
+/** Trial length in days, shared by every sentence that mentions the trial. */
+export const TRIAL_DAYS = 7;
 
 /** First segment of a tier's limits, e.g. "10 machines"; "Unlimited machines" for quote-only tiers. */
 export function machineLimit(tier: PricingTier): string {
@@ -180,9 +231,9 @@ export const MODULES: ModuleEntry[] = [
  * reason as CONTENT_LAST_REVIEWED: a build-time `new Date()` would claim a
  * fresh edit on every deploy. Bump when the page's own content changes.
  */
-export const PRICING_PAGE_UPDATED = "2026-10-17";
+export const PRICING_PAGE_UPDATED = "2026-12-05";
 export const FEATURES_PAGE_UPDATED = "2026-10-07";
-export const AFRICA_PAGE_UPDATED = "2026-11-23";
+export const AFRICA_PAGE_UPDATED = "2026-12-05";
 
 /**
  * The one-sentence definition. Answer engines lift the first declarative
@@ -201,7 +252,7 @@ export const QUICK_FACTS: [string, string][] = [
   ["Made by", LEGAL_NAME],
   ["Deployment", "Cloud-hosted on Firebase; no on-site servers"],
   ["Platform", "Web and mobile browsers, including shared floor tablets"],
-  ["Pricing", "4 tiers: $25, $89 and $379 per month, plus Enterprise (custom, from $1,000 per month); yearly billing is pay 10 months, get 12; 14-day free trial"],
+  ["Pricing", "4 tiers: $19, $59 and $199 per month, plus Enterprise (custom pricing, annual contract); yearly billing is pay 10 months, get 12; monthly add-ons; 7-day free trial with every feature"],
   ["Feature modules", "20+, including 12 core modules"],
   ["Role workspaces", "9, from plant manager to trainee"],
   ["Triage languages", "English, plus any other language on request"],
@@ -222,7 +273,7 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "How much does Firmicore cost?",
-    a: "Firmicore has four tiers. Starter is $25/month for 15 machines, 3 full users and 10 light users, Growth is $89/month for 75 machines, 10 full users and 50 light users, Factory is $379/month for 400 machines, 40 full users and 250 light users, and Enterprise is custom-quoted from $1,000/month with every limit set in the contract. Yearly billing is pay 10 months, get 12. Every paid plan starts with a 14-day free trial with no card. Prices are in USD per company per month and are indicative; confirm exact figures with sales before quoting a customer.",
+    a: "Firmicore has four tiers. Starter is $19/month for 15 machines, 3 full users and 10 light users, Growth is $59/month for 75 machines, 10 full users and 50 light users, Factory is $199/month for 400 machines, 30 full users and 150 light users, and Enterprise is custom-quoted on an annual contract with every limit set in the contract. Yearly billing is pay 10 months, get 12. Extra users, machines, plants, AI credits and records are available as monthly add-ons. Every new company gets a 7-day free trial with every feature. Prices are in USD per company per month and are indicative; confirm exact figures with sales before quoting a customer.",
   },
   {
     q: "Is Firmicore priced per machine or per user?",
@@ -262,6 +313,6 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Is there a free trial?",
-    a: "Starter, Growth, and Factory start with a 14-day free trial, no card, that you can begin from the pricing section. Enterprise is quoted and provisioned through sales because it includes multi-plant management and limits set in the contract.",
+    a: "New companies get a 7-day free trial with every feature, which you can begin from the pricing section. Enterprise is quoted and provisioned through sales because it includes multi-plant management and limits set in the contract.",
   },
 ];
