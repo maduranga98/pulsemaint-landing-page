@@ -232,7 +232,7 @@ export const MODULES: ModuleEntry[] = [
  * fresh edit on every deploy. Bump when the page's own content changes.
  */
 export const PRICING_PAGE_UPDATED = "2026-12-05";
-export const FEATURES_PAGE_UPDATED = "2026-10-07";
+export const FEATURES_PAGE_UPDATED = "2026-12-14";
 export const AFRICA_PAGE_UPDATED = "2026-12-05";
 
 /**
